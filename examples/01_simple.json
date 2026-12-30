@@ -1,0 +1,31 @@
+{
+  "name": "VO1 - Adam a Barbora, dva dny",
+  "start_date": "2027-01-04",
+  "days": 2,
+  "processes": 2,
+  "mode": "all",
+  "limit": 10,
+  "timeout_seconds": 30,
+  "doctors": [
+    {
+      "id": "adam",
+      "name": "Adam"
+    },
+    {
+      "id": "barbora",
+      "name": "Barbora"
+    }
+  ],
+  "staffing": {
+    "day": {
+      "count": 1
+    },
+    "night": {
+      "count": 1
+    }
+  },
+  "rules": {
+    "max_shifts_per_day": 1,
+    "rest_after_night": false
+  }
+}

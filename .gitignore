@@ -1,0 +1,9 @@
+venv/
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+runs/
+test-output/
+*.tmp
+doc/

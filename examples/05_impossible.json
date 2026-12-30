@@ -1,0 +1,81 @@
+{
+  "name": "R5X - Nedostatek personalu",
+  "start_date": "2027-01-04",
+  "days": 7,
+  "processes": 2,
+  "mode": "all",
+  "limit": 10,
+  "timeout_seconds": 60,
+  "doctors": [
+    {
+      "id": "adam",
+      "name": "Adam",
+      "availability": [
+        {
+          "available": false,
+          "dates": [
+            "2027-01-08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barbora",
+      "name": "Barbora",
+      "availability": [
+        {
+          "available": false,
+          "dates": [
+            "2027-01-08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyril",
+      "name": "Cyril",
+      "availability": [
+        {
+          "available": false,
+          "dates": [
+            "2027-01-08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "david",
+      "name": "David",
+      "availability": [
+        {
+          "available": false,
+          "dates": [
+            "2027-01-08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eva",
+      "name": "Eva",
+      "availability": []
+    },
+    {
+      "id": "filip",
+      "name": "Filip",
+      "availability": []
+    }
+  ],
+  "staffing": {
+    "day": {
+      "count": 2
+    },
+    "night": {
+      "count": 2
+    }
+  },
+  "rules": {
+    "max_shifts_per_day": 1,
+    "rest_after_night": false
+  }
+}
