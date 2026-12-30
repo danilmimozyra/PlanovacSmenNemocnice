@@ -1,5 +1,5 @@
 """
-Console entry point. Project prepared with OpenAI Codex assistance.
+Console entry point.
 """
 from src.console import main
 

@@ -3,85 +3,63 @@
 ## Identifikace
 
 - Student: **Danylo Lazurko**.
-- Kontakt:
+- Kontakt: **danyllaz40@gmail.com**
 - Škola: **SPŠE Ječná**.
 - Předmět: PV, 4. ročník, školní rok 2026/2027.
 - Datum vypracování: **25. 12. 2026**.
-- Verze: **0.2.0**, školní projekt.
-- Implementace, testy a dokumentace této verze byly vytvořeny s pomocí **OpenAI Codex** podle požadavků studenta.
-- Kontakt studenta se doplní před odevzdáním. Rozšíření: průvodce tvorbou konfigurace s okamžitou validací a importem lékařů.
 
 ## Zadání a rozsah
 
-Zdrojem požadavků je [zadání projektu v Moodle](https://moodle.spsejecna.cz/mod/page/view.php?id=20328)
-a pravidla sekce Projects kurzu PV C4abc.
-Aplikace hledá přípustné rozpisy denních a nočních služeb o délce 12 hodin.
-Je určena pro modelové školní plánování, nikoliv pro skutečný provoz nemocnice.
-Pracovněprávní a zdravotnické předpisy se automaticky neposuzují.
+Školní aplikace hledá přípustné rozpisy denních a nočních služeb o délce 12 hodin.
+Podporuje dostupnost a kvalifikace lékařů, limity služeb, odpočinek a pravidla společné práce.
+Nastavení se mění v JSON nebo pomocí konzolního průvodce. Preference jsou pouze informativní.
+Pravidla jsou modelová; skutečné zdravotnické a pracovněprávní předpisy se automaticky neposuzují.
 
-Uživatel může zadat různé lékaře, termíny, kvalifikace, personální požadavky a vztahy.
-Program podporuje úplný výčet, omezení počtem výsledků a časový limit.
-Po spuštění čeká na pokyn. Během výpočtu funguje stav, pauza, pokračování, restart a ukončení.
-Výsledky jsou různé rozpisy splňující tvrdá omezení; nehledá se jediné „nejlepší“ řešení.
-Nezávazné preference lze evidovat, ale neřadí výsledky a nic nevylučují.
+## Instalace a ovládání
 
-| Požadavek | Realizace |
+Windows 10/11, CPython **3.12.9** a více jader CPU pro paralelní hledání.
+Používá se pouze standardní knihovna; není potřeba pip, databáze, server ani přístup k síti.
+Uživatel potřebuje právo číst vstupy a zapisovat výstupy.
+
+Z adresáře projektu spustit `py -3.12 main.py`. Alternativně `python main.py` po kontrole `python --version`.
+Ke spuštění stačí `main.py`, celá složka `src` a příklady v `examples`; virtuální prostředí `venv` se nekopíruje.
+Po startu se načte `examples/01_simple.json`, ale hledání začne až volbou 2. Při chybě výchozího souboru lze použít volbu 1.
+
+| Volba | Funkce |
 |---|---|
-| Univerzální konfigurace | JSON, výběr souboru v menu, filtry pravidel |
-| Fyzický paralelismus | Samostatné procesy `multiprocessing`, kontext `spawn` |
-| ALL / LIMIT N / TIMEOUT X | `mode`, `limit`, `timeout_seconds` |
-| Interaktivní ovládání | Hlavní vlákno s konzolním menu |
-| Pauza a pokračování | Sdílený `Event` pro pracovníky i producenta úloh |
-| Restart | Ukončení původního běhu a nový běh v nové složce |
-| Stav pracovníků | PID, úloha, stav, přibližný počet ověření, uložené výsledky |
-| Historie a diagnostika | `events.jsonl`, konfigurace a závěrečný souhrn |
-| Ochrana před duplicitami | Neuspořádané týmy a disjunktní podstromy hledání |
-| Individuální funkce navíc | Interaktivní tvorba konfigurace, průběžná validace a import lékařů |
-
-## Instalace a použití
-
-Cílová platforma: Windows 10/11 a CPython **3.12.9**, více jader CPU pro skutečný paralelismus.
-Externí balíčky, síťové služby, databáze a server nejsou potřeba.
-Program nevyžaduje administrátorská práva. Uživatel potřebuje právo číst konfiguraci a zapisovat výstupy.
-
-Spuštění z adresáře projektu: `py -3.12 main.py`, případně `start.cmd`.
-Je-li Python dostupný pod jiným příkazem, lze použít `python main.py` po kontrole verze.
-Celý projekt se kopíruje bez `venv`, `.idea` a `__pycache__`. Všechny moduly `src` a příklady mají zůstat spolu.
-V dodaném prostředí PyCharm bylo původně Python 3.14; školní verzi je nutné nastavit samostatně.
-
-| Volba | Význam |
-|---|---|
-| 1 | Načíst JSON. Nejprve se ověří nový soubor; až úspěšné načtení zastaví původní běh. |
-| 2 | Spustit výpočet. Druhý současný výpočet v jedné instanci se odmítne. |
-| 3 | Aktuální stav, adresář, chyby a údaje pracovníků. |
-| 4 | Požádat o pauzu. Potvrzení pracovníků je vidět ve stavu. |
-| 5 / resume | Pokračovat ze stejného místa. |
-| 6 | Restart s aktuálně načtenou konfigurací; staré soubory se zachovají. |
-| 7 | Zobrazit nejvýše první tři uložené rozpisy jako tabulku. |
-| 8 | Export všech uložených rozpisů do nového CSV po skončení výpočtu. |
-| 9 | Režim, N nebo čas, počet procesů a výstupní adresář pro příští běh. |
+| 1 | Načíst JSON; úspěšné načtení zastaví původní hledání a změní konfiguraci. |
+| 2 | Spustit hledání podle aktuálních nastavení. |
+| 3 | Zobrazit stav, PID pracovníků, počty výsledků, chyby a adresář běhu. |
+| 4 | Pozastavit hledání; potvrzení pracovníků je vidět ve stavu. |
+| 5 | Pokračovat ze stejného místa. |
+| 6 | Restart od začátku v nové složce. |
+| 7 | Zobrazit nejvýše první tři rozpisy. |
+| 8 | Export uložených rozpisů do nového CSV po zastavení nebo dokončení. |
+| 9 | Změnit režim, limit/čas, počet procesů a výstupní adresář pro další běh. |
 | 10 | Zastavit hledání a zůstat v menu. |
-| 11 | Vytvořit konfiguraci krok za krokem; chybný vstup se opakuje na stejném kroku. |
-| 12 | Export aktuální konfigurace do nového JSON souboru. |
-| 0 | Ukončit celou aplikaci včetně pracovních procesů. |
+| 11 | Vytvořit konfiguraci krok za krokem s okamžitou kontrolou vstupů. |
+| 12 | Exportovat aktuální konfiguraci do nového JSON souboru. |
+| 0 | Ukončit aplikaci a pracovní procesy. |
 
-Průvodce je implementován v `src/config_creator.py`, export konfigurace v `src/config_export.py`.
-Průvodce používá existující validátory. Lékaře lze zadat ručně nebo načíst z objektu `{"doctors": [...]}`;
-přijímá i celý příklad konfigurace, ze kterého převezme jen lékaře. Datumová omezení lékařů musí patřit do nového období.
-V ručním režimu lze zadávat všechny podporované druhy pravidel, nejvýše 1000 pravidel jednoho druhu.
-Příkaz `/cancel` zruší tvorbu bez změny původní konfigurace. Starý výpočet během průvodce může pokračovat;
-zastaví se až po úspěšném dokončení a přijetí nové konfigurace. Nový výpočet se nespustí automaticky.
-Export ukládá ověřenou kopii aktuálních nastavení, nikoliv nutně konfiguraci již probíhajícího běhu.
-Cílem musí být nový soubor s příponou `.json` v existující složce. Zápis používá existující `atomic_json`
-a dočasnou složku na cílovém disku; ve Windows existující soubor nepřepíše. Export neovlivní běžící výpočet.
+Režimy: `all` hledá všechna řešení; `limit` nejvýše N různých řešení (nebo všechna, existuje-li jich méně);
+`timeout` hledá do vypršení času. Čas zahrnuje spuštění procesů i pauzy, po limitu následuje úklid.
+Pořadí výsledků není zaručené. Ctrl+C a konec vstupu požádají o ukončení.
 
-Ctrl+C nebo konec konzolního vstupu požádá o ukončení. Po dokončení hledání menu zůstane otevřené.
-Pozastavení a ukončení jsou kooperativní: pracovníci pravidelně kontrolují události.
-Zprávy vytvořené těsně před pauzou se mohou ještě zpracovat. Po potvrzené pauze se nové týmy nehledají.
-Timeout měří skutečný uplynulý čas **včetně pauzy a spuštění procesů**.
-Je to mez hledání, nikoliv záruka ukončení celého procesu přesně na milisekundu; následuje úklid.
+### Průvodce a export konfigurace
+
+Volba 11 je individuální rozšíření. Chybná odpověď se opakuje na stejném kroku; `/cancel` zachová původní konfiguraci.
+Lékaře lze zadat ručně nebo importovat z objektu `{"doctors": [...]}` či z úplného příkladu konfigurace.
+Z importu se převezmou jen lékaři; jejich datumová omezení musí odpovídat novému období.
+Ruční průvodce umožňuje nejvýše 1000 pravidel jednoho druhu.
+Starý výpočet může během tvorby pokračovat; zastaví se až po úspěšném přijetí nové konfigurace.
+Nový výpočet je nutné spustit volbou 2.
+
+Volba 12 ukládá aktuální nastavení, nikoliv nutně konfiguraci probíhajícího výpočtu.
+Cíl musí být nový soubor `.json` v existující složce. Existující soubory se nepřepisují.
+Export neovlivní běžící hledání; při chybě lze opravit cestu a volbu opakovat.
 
 ## Formát konfigurace
+
 
 Kódování: UTF-8, povolen je úvodní BOM. Formát: standardní JSON bez komentářů a koncových čárek.
 Neznámé položky a opakované klíče se odmítají, aby překlep tiše nevypnul pravidlo.
@@ -199,38 +177,22 @@ flowchart LR
     Storage --> Disk[JSONL + JSON + CSV]
 ```
 
-Vlastní třídy: `Search` kontroluje omezení a prohledává podstrom, `WorkerControl` provádí kontrolní body,
-`Planner` spravuje procesy, události a vlákna, `RunStorage` zapisuje data.
-Modul `config` nezná procesy a `search` nezná konzoli ani soubory. Každá část má jednu hlavní odpovědnost.
-Použité principy: oddělení odpovědností, producent–konzument, skupina pracovníků, fronta zpráv a jediný zapisovatel.
+`console.py` obsluhuje menu, `config.py` validuje vstupy a `search.py` hledá metodou backtracking.
+`runtime.py` spravuje procesy, události a fronty; `storage.py` zajišťuje soubory a CSV.
+`config_creator.py` obsahuje průvodce a import lékařů, `config_export.py` export konfigurace.
+Použité principy: oddělení odpovědností, producent–konzument, skupina pracovníků a jediný zapisovatel.
 
-Hledání je **prohledávání do hloubky s návratem (backtracking)**.
-Směny se obsazují chronologicky: denní a noční, další den atd.
-`itertools.combinations` postupně vytváří neuspořádané týmy dostupných lékařů.
-Vadná větev se opustí hned při porušení maxima, odpočinku, kvalifikace nebo vztahu.
-Minima se kontrolují i pomocí horního odhadu počtu zbývajících možností; na úplném rozpisu už musejí být splněna.
+Hledání postupně obsazuje směny chronologicky. `combinations` vytváří neuspořádané týmy;
+porušení omezení ukončí větev. Minima se kontrolují podle již přiřazených a zbývajících možností.
+Producent vytvoří přípustné prefixy nejvýše prvních šesti směn. Každý prefix převezme právě jeden pracovník.
+Různé prefixy určují nepřekrývající se podstromy, takže úplná řešení nevznikají dvakrát.
 
-Producent vygeneruje přípustné prefixy do zvolené hloubky (nejvýše prvních šest směn).
-Hloubka se odhaduje z počtu kombinací, cílem je přibližně osm úloh na proces.
-Každý prefix má vlastní číslo a je předán frontou právě jednomu pracovníkovi.
-Různé prefixy určují disjunktní podstromy: žádný úplný rozpis nemůže patřit do dvou úloh.
-Producent provádí pouze začátek stromu, pracovníci jeho dokončení.
-Sdílený prefix není znovu prohledáván každým pracovníkem; ten od něj pokračuje.
-Přidělování úloh je dynamické, rychlejší pracovník si vyzvedne další úlohu.
+Fronta úloh má kapacitu `2*processes`, fronta zpráv 64. Krátké timeouty při čekání umožňují kontrolovat zastavení.
+`running` povoluje práci; jeho zrušení znamená pauzu. `stop` žádá ukončení a zároveň probudí pozastavené pracovníky.
+`threading.Lock` chrání sdílený stav rodičovských vláken; mezi procesy se používají fronty a události `multiprocessing`.
+Výsledky zapisuje a počítá pouze koordinátor, který nepřijme více než N výsledků. V paměti zůstávají tři náhledy.
 
-Fronta úloh má kapacitu `2*processes`, fronta zpráv 64. Nepoužívá se nespolehlivé rozhodování podle `Queue.empty()`.
-Čtení a zápis používají krátké timeouty a kontrolu `stop`, aby plná/prázdná fronta neznemožnila ukončení.
-`running` je nastaven při běhu a zrušen při pauze; `stop` se při zastavení nastaví a `running` uvolní čekající.
-`threading.Lock` chrání pouze krátké operace se stavem mezi menu a koordinátorem; nezamyká dlouhé hledání ani diskové operace.
-Fronty a události pro procesy pocházejí z `multiprocessing`, nikoliv z `threading`.
-
-Počet výsledků zvyšuje pouze koordinátor po úspěšném zápisu. V režimu LIMIT nepřijme více než N výsledků,
-i kdyby pracovníci už měli další výsledky ve frontě. V RAM zůstávají pouze tři náhledy.
-Přibližné počty zkoušených týmů jsou poslední hlášení pracovníka, nikoliv přesné procento dokončení.
-Přesné procento se nezobrazuje, protože velikost přípustného stromu není předem známá.
-Požadavek na všechny výsledky proto může trvat velmi dlouho a spotřebovat velké místo na disku.
-
-## Chování při běhu
+## Průběh aplikace
 
 ```mermaid
 stateDiagram-v2
@@ -251,130 +213,78 @@ stateDiagram-v2
     Pripraveno --> [*]: exit
 ```
 
-```mermaid
-sequenceDiagram
-    actor U as Uživatel
-    participant M as Menu
-    participant P as Producent
-    participant W as Pracovníci
-    participant C as Koordinátor
-    participant D as Disk
-    U->>M: načíst JSON, spustit
-    M->>D: vytvořit unikátní složku, uložit konfiguraci
-    M->>W: spawn procesů
-    P->>W: prefixy přes frontu
-    W->>C: výsledky a stavy přes frontu
-    C->>D: průběžný zápis
-    U->>M: pauza / resume / stav
-    M->>W: sdílené události
-    W->>C: potvrzení dokončení
-    C->>D: synchronizace a summary.json
-    U->>M: náhled / export / konec
-```
+Po `None` v úlohách pracovník odešle `done`. Úplnost se potvrdí až po zprávě všech pracovníků;
+neočekávaný odchod se rozpozná pomocí `exitcode` a vede k chybě. Při ukončení se nejprve čeká
+na dobrovolný konec, potom se zbývající procesy ukončí pomocí `terminate` nebo `kill`.
+Pauza uchovává pozici hledání, restart začíná znovu.
 
-Po `None` ve frontě úloh pracovník potvrdí `done`. Úplnost se vyhlásí až po potvrzení všech pracovníků;
-jejich dřívější zprávy včetně výsledků už byly přijaty. Neočekávaný odchod se rozpozná pomocí `exitcode`.
-Při ukončení se nejprve požádá o spolupráci, po omezeném čekání následuje `terminate`, případně `kill`.
-Pracovníci ignorují Ctrl+C, aby centrální úklid řídil rodič. Kontrolují i život rodičovského procesu.
+## Výstupy a ukládání
 
-## Výstupní formáty a odolnost souborů
+Výchozí adresář: `%LOCALAPPDATA%/HospitalPlanner/runs`, bez LOCALAPPDATA domovská složka.
+Každý běh má vlastní složku, proto se výsledky restartů ani dvou instancí nemíchají.
 
-Každý běh vytváří samostatnou náhodně pojmenovanou složku v nastavitelném adresáři.
-Výchozí adresář ve Windows je `%LOCALAPPDATA%/HospitalPlanner/runs`; bez LOCALAPPDATA domovská složka.
-Tím mohou dvě instance běžet současně bez společného souborového zámku.
-
-- `config.json`: úplný normalizovaný vstup. Povinná/volitelná pole jsou popsána výše.
-- `results.jsonl`: každý úplný řádek má `number` (pořadí od 1) a `teams` (seznam týmů ID pro chronologické směny).
-  I neobsazovaná směna má prázdný tým. Denní směna je vždy před noční.
-- `events.jsonl`: čas s lokálním UTC posunem, jméno rodičovského vlákna, událost a podrobnosti.
-  Pracovníci hlásí PID, číslo úlohy, stav a čítače; záznamy ukládá koordinátor.
-- `summary.json`: `state`, `reason`, `error`, `count`, uplynulý čas, počet předaných úloh, poslední stavy pracovníků,
-  adresář a `complete`. Před dokončením obsahuje pouze úvodní stav `running`, `complete:false`.
-- Export CSV: UTF-8 s BOM, oddělovač středník, hlavička `Rozpis;Datum;Sluzba;Lekari`.
-  Jeden řádek představuje jednu směnu. Datum je ISO, jména jsou oddělena čárkou; CSV knihovna escapuje uvozovky a oddělovače.
-  CSV samo neprokazuje úplnost, vždy patří k souhrnu příslušného běhu.
-
-Po každém záznamu se provede `flush`; přibližně každou sekundu koordinátor volá `os.fsync`.
-Konfigurace a konečný souhrn se zapisují do dočasného souboru, synchronizují a nahrazují pomocí `os.replace`.
-CSV se nejprve vytvoří jako dočasný soubor v cílové složce a poté přejmenuje; ve Windows se existující cíl nepřepíše.
-Neúspěšný export tedy nezmění původní soubor. Při chybě odstranění může zůstat dočasný soubor.
-Automatické pokračování po pádu OS tato verze neprovádí. Restart znamená nové hledání od začátku.
-
-## Očekávané chyby a jejich řešení
-
-| Situace | Reakce a postup |
+| Soubor | Obsah |
 |---|---|
-| Neplatná volba / číslo / režim | Chyba v konzoli; vstup opakovat. Předchozí nastavení se zachová. |
-| Chybějící soubor, chybná JSON syntaxe/kódování, duplicitní klíč | Vstup se odmítne; opravit nebo vybrat jiný soubor. |
-| Neznámé ID, špatné datum, rozsah, záporný limit, překlep pole | Konkrétní chyba konfigurace; hledání s tímto vstupem nezačne. |
-| Výchozí příklad chybí | Menu zůstane dostupné a lze načíst vlastní JSON. |
-| Pravidla nemají řešení | Některé zjevné konflikty se vypíšou při načtení. Úplný nulový výsledek se hlásí až po dokončení. |
-| Vytažení flash disku při čtení | OSError/chyba načítání se zobrazí; neúplný vstup se nepoužije. |
-| Vytažení flash disku po načtení | Hledání používá data v paměti; výstup na lokálním disku může pokračovat. |
-| Plný disk, odpojený výstup, zakázaný zápis | Hledání se zastaví a označí chybou; opravit úložiště nebo zvolit nový adresář a začít znovu. |
-| Selhání exportu nebo poškozený JSONL | Úspěch se nehlásí. Připojit zdroj, zvolit platný nový cíl a opakovat export. |
-| Pád pracovního procesu / producenta / neočekávaná výjimka | Diagnostika, zastavení zbytku a neúplný výsledek. Žádné tiché vynechání úlohy. |
-| Výpadek napájení / tvrdý restart OS | Není možný úklid. Zkontrolovat úplné řádky žurnálu; poslední řádek může být useknutý a poslední zápisy ztraceny. |
-| Dvě instance / restart | Samostatné složky, staré výsledky se nemíchají s novými. |
-| Plná fronta / pauza / stop během čekání | Časově omezené čekání a pravidelné kontrolní body. |
+| `config.json` | Úplná konfigurace konkrétního běhu včetně výchozích hodnot. |
+| `results.jsonl` | Jeden rozpis na řádek: `number` od 1 a `teams`, seznam týmů ID pro chronologické směny. |
+| `events.jsonl` | Čas s UTC posunem, vlákno, událost a podrobnosti; hlášení pracovníků obsahují PID a číslo úlohy. |
+| `summary.json` | Stav, důvod, chyba, počet výsledků, čas, úlohy, pracovníci a příznak `complete`. |
 
-Program nemůže vynutit odezvu porouchaného OS ovladače disku ani garantovat neztracení posledních dat při výpadku proudu.
-Při zablokovaném diskovém volání zůstává menu v hlavním vlákně; ukončení po omezeném čekání zastaví procesy
-a upozorní na neúplné soubory. Export a načítání jsou uživatelské synchronní diskové operace a také závisejí na odezvě OS.
-Testy chyb I/O jsou simulované; fyzické odpojení zařízení na konkrétním školním PC se musí ověřit zvlášť.
+V `teams` je vždy denní směna před noční; neobsazovaná směna má prázdný tým.
+Před dokončením obsahuje souhrn `state: running` a `complete: false`.
+**Nula výsledků znamená neexistenci řešení pouze po potvrzeném úplném hledání.**
+Počet prověřených týmů je poslední hlášení pracovníka, nikoliv přesné procento dokončení.
 
-## Ověření a testování
+CSV: UTF-8 s BOM, středník, hlavička `Rozpis;Datum;Sluzba;Lekari`. Jeden řádek představuje směnu,
+datum je ISO a jména jsou oddělena čárkou. CSV patří k souhrnu běhu, samo neprokazuje úplnost.
 
-Příkaz: `py -3.12 -m unittest discover -s test -v`.
-Ověřeno na Windows a skutečném CPython **3.12.9** (oficiální embeddable distribuce použitá pouze pro ověření).
-Sada obsahuje automatické kontroly konfigurace, hledání, procesů, pozastavení, limitů, souborů a exportu.
-Přesný aktuální protokol je v `doc/TEST_RESULTS.txt`.
+Záznamy se průběžně zapisují a flushují, přibližně každou sekundu se volá `fsync`.
+Konfigurace a souhrn používají dočasný soubor a `os.replace`. Exporty se připraví na cílovém disku
+a přejmenují; existující cíl se ve Windows nepřepíše. Po chybě úklidu může zůstat dočasný soubor.
 
-Významné nezávislé kontroly správnosti:
+## Chyby a řešení
 
-- VO1: dva lékaři, dva dny, přesně jeden na denní a jeden na noční, nejvýše jedna služba denně:
-  každý den má dvě možnosti, celkem `2*2=4`. Test porovnává přímo celé čtyři rozpisy.
-- Při přidaném odpočinku po noční zůstávají dva rozpisy.
-- Tři dny a čtyři lékaři bez dalších omezení: `4*3=12` možností denně, celkem `12^3=1728`.
-  Kontroluje se úplnost a účast obou procesů, nejen spuštění dvou PID.
-- Malý kombinovaný scénář s dostupností, minimem, maximem, kvalifikací a odpočinkem je porovnán
-  s nezávislým úplným výčtem všech přiřazení pomocí `itertools.product`.
-- LIMIT se kontroluje při třech procesech: uloží se přesně sedm rozpisů, nikoliv více.
-- Záměrně se ukončí pracovní proces a vyvolá OSError při zápisu; výsledek nesmí být označen `complete`.
+| Situace | Chování a postup |
+|---|---|
+| Neplatná volba, číslo či konfigurace | Chyba se zobrazí; opravit vstup. Neúspěšné načtení nemění původní konfiguraci. |
+| Chybějící soubor, neplatný JSON, kódování nebo duplicitní klíč | Vstup se odmítne; vybrat platný soubor. |
+| Nedostatek personálu či rozporná pravidla | Některé konflikty se vypíšou předem; neexistenci řešení potvrzuje až úplný nulový výsledek. |
+| Odpojení vstupního disku při čtení | Neúplný vstup se nepoužije. Po úspěšném načtení už hledání používá data v paměti. |
+| Plný, odpojený nebo nepřístupný výstupní disk | Hledání skončí chybou; opravit úložiště nebo změnit adresář a začít znovu. |
+| Selhání exportu nebo poškozené výsledky | Úspěch se nehlásí; připojit zdroj, opravit cestu a export opakovat. |
+| Pád pracovníka či producenta | Ostatní se zastaví a výsledek se označí jako neúplný. |
+| Výpadek napájení či tvrdý restart OS | Poslední zápisy se mohou ztratit, poslední řádek může být useknutý. Prohlédnout žurnál a začít nový běh. |
 
-Pět příkladů odpovídá modelovým scénářům zadání a mají vlastní JSON soubory.
-VO1 vrací čtyři výsledky. VU3 je nastaven na deset výsledků a O4V na jeden.
-R5X prokazatelně nemá řešení: v pátek jsou dostupní jen dva lékaři, ale potřeba jsou čtyři služby při denním maximu jedna.
-VT2 je nastaven na úplný výčet; může produkovat velmi mnoho rozpisů a nelze očekávat okamžité dokončení.
-Příklady nejsou pevně zabudovány do hledacího algoritmu.
+Program negarantuje odezvu porouchaného ovladače disku ani úplnou ochranu posledních zápisů při výpadku proudu.
+Po pádu se hledání automaticky neobnovuje. Stav souhrnu `running` bez dokončení znamená neúplný běh.
 
-Ruční přejímka na školním PC: spustit bez IDE, změnit JSON na nové zadání, ověřit tři režimy,
-pauzu/resume/restart, čitelnost CSV a chování při nedostupném úložišti.
+## Ověření a omezení
 
-## Licence, autorství, závislosti a verze
+Na Windows s CPython 3.12.9 byly provedeny kontroly konfigurace, hledání, řízení procesů, souborů a exportu:
 
-V této verzi nebyl vložen cizí publikovaný zdrojový kód ani přidány knihovny třetích stran.
-Všechny zdrojové soubory a testy této verze mají stejný původ: generování s OpenAI Codex podle požadavků studenta.
-Student musí kód samostatně zkontrolovat, porozumět mu a uvádět použití AI pravdivě.
-Pokud se později přidá cizí kód, musí být oddělen do `vendor`/`lib` a mít uvedený původ a licenci.
-Veřejná licence vlastního projektu zatím nebyla stanovena; není automaticky uděleno obecné oprávnění k dalšímu šíření.
-Python a jeho standardní knihovna jsou samostatná závislost pod licencí PSF, distribuce Pythonu není součástí tohoto repozitáře.
-Nepoužívají se externí služby, síťová komunikace, databáze ani grafické materiály.
+- VO1: přesně čtyři různé rozpisy; po přidání odpočinku po noční dva.
+- Čtyři lékaři a tři dny: `12^3 = 1728` rozpisů, k výsledku přispěly oba procesy.
+- Nezávislý úplný výčet malého scénáře ověřil kombinovaná omezení.
+- LIMIT 7 se třemi procesy uložil přesně sedm rozpisů; zkontrolovány pauza, pokračování, timeout a restart.
+- Simulované chyby zápisu a ukončení pracovníka nevytvořily falešný úplný výsledek.
+- Pro průvodce a export proběhlo dalších 12 kontrol: opakování chybného vstupu, ruční zadání, import, zrušení a chyby uložení.
 
-Verze 0.1.0: konzolní aplikace, JSON pravidla, paralelní hledání, průběžné soubory, CSV a testy.
-Verze 0.2.0: průvodce konfigurací (11), import lékařů a export aktuálního JSON (12).
-Nové funkce byly ověřeny 12 samostatnými kontrolami na Pythonu 3.12.9, včetně ručního vstupu,
-importu, opakování chybného vstupu, zrušení, vyhledávání a chyb exportu.
-Git je inicializován lokálně. Vzdálený repozitář a přístup učitele je potřeba doplnit před odevzdáním.
+Původní sada měla 30 kontrol; její historický protokol je v `doc/TEST_RESULTS.txt`.
+Zdrojové soubory původní sady nyní nejsou součástí projektu. Testy I/O simulovaly chyby;
+fyzické odpojení zařízení, výpadek proudu a konkrétní školní PC je nutné ověřit zvlášť.
+Při školní přejímce ověřit spuštění bez IDE, nové zadání, tři režimy, ovládání a CSV.
 
-Známá omezení a otevřené položky:
+Pět konfigurací v `examples` odpovídá scénářům zadání. VU3 hledá deset výsledků a O4V jeden.
+R5X nemá řešení kvůli pátečnímu nedostatku personálu. Úplný počet VT2 nebyl stanoven.
 
-- Kontakt autora je úmyslně prázdný.
-- Podporovaná konfigurace má 1–180 dnů, 1–100 lékařů a 1–64 procesů. Nejde o univerzální jazyk pro libovolná pravidla.
-- Nový typ omezení může vyžadovat rozšíření validátoru a hledání. Stávající pravidla se mění přes JSON a restart.
-- Přidělování se nevyvažuje uvnitř již běžící úlohy; velmi nerovnoměrné podstromy mohou snížit využití jader.
-- Hledání je kombinatorické. Více procesů nezaručuje zrychlení malého příkladu ani rychlé vypsání miliard řešení.
-- Výsledky se ukládají průběžně; režim ALL může zaplnit disk. Použít LIMIT nebo TIMEOUT pro rozsáhlé scénáře.
-- Preference se pouze evidují. Historie služeb před začátkem období ani směny po jeho konci se neposuzují.
-- Obnova rozpracovaného prohledávání po pádu není implementována; zachované soubory slouží k analýze.
-- Úspěch testů nenahrazuje ověření na školním počítači a vlastní schopnost kód vysvětlit.
+Známá omezení: 1–180 dnů, 1–100 lékařů, 1–64 procesů; průvodce má limit 1000 pravidel jednoho druhu.
+Nový typ pravidla může vyžadovat úpravu kódu. Preference se neoptimalizují a služby mimo plánované období se neposuzují.
+Hledání je kombinatorické, podstromy mohou být nerovnoměrné a ALL může zaplnit disk; pro velké scénáře použít LIMIT/TIMEOUT.
+
+## Licence, závislosti a verze
+
+Projekt používá pouze standardní knihovnu Pythonu; Python se distribuuje samostatně pod licencí PSF.
+Nejsou použity externí služby ani cizí publikovaný zdrojový kód. Veřejná licence projektu zatím nebyla stanovena.
+
+- 0.1.0: konzolní aplikace, JSON pravidla, paralelní hledání, žurnál a CSV.
+- 0.2.0: průvodce konfigurací (11), import lékařů a export konfigurace (12).

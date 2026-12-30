@@ -1,3 +1,3 @@
 """
-Hospital shift planner. See doc/PROJECT.md for authorship and design.
+Hospital shift planner. See PROJECT.md for usage and design.
 """
